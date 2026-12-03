@@ -66,6 +66,13 @@ public class WebViewState internal constructor(initialContent: String, initialHt
     public val isViewportReady: Boolean get() = session != 0L && requestedViewport != null && requestedViewport == frameViewport
     public var status: String by mutableStateOf("Not attached")
         internal set
+    /** A frame captured after the current document's DOMContentLoaded has been delivered to Compose.
+     * Resets on accepted navigation and session creation. This does not guarantee first contentful
+     * paint or completion of images, fonts, scripts or subsequent asynchronous rendering.
+     */
+    public val isContentReady: Boolean get() = contentFrameSequence > 0 && deliveredFrameSequence >= contentFrameSequence
+    private var contentFrameSequence by mutableLongStateOf(0)
+    internal var deliveredFrameSequence by mutableLongStateOf(0)
     public var frameCount: Long by mutableLongStateOf(0)
         internal set
     public var frameWidth: Int by mutableIntStateOf(0)
@@ -87,6 +94,7 @@ public class WebViewState internal constructor(initialContent: String, initialHt
     public fun stopLoading() { if (session != 0L) NativeBridge.navigationAction(session, 2) }
     internal fun updatePage(values: Array<String>) {
         if (lifecycle == WebViewLifecycle.Initializing && values.getOrNull(5) == "true") lifecycle = WebViewLifecycle.Active
+        contentFrameSequence = values.getOrNull(6)?.toLong() ?: 0
         url = values[0]; title = values[1]; isLoading = values[2] == "true"
         canGoBack = values[3] == "true"; canGoForward = values[4] == "true"
     }

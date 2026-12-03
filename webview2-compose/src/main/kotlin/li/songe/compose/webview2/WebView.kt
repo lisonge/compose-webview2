@@ -69,6 +69,7 @@ public fun WebView(state: WebViewState, modifier: Modifier = Modifier, settings:
             state.status = "Initializing WebView2"
             state.requestedViewport = null; state.frameViewport = null
             state.frameCount = 0
+            state.deliveredFrameSequence = 0
             image = null
         } catch (error: Exception) { state.initializationFailed(error.message ?: error.toString(), id == 0L); if (id != 0L) state.closing(id) }
         catch (error: LinkageError) { state.initializationFailed("Loading native DLL: ${error.message}", id == 0L); if (id != 0L) state.closing(id) }
@@ -125,6 +126,7 @@ public fun WebView(state: WebViewState, modifier: Modifier = Modifier, settings:
                 sequence = frame.sequence
                 if (frame.viewport != state.requestedViewport) return@let
                 image = frame.bitmap
+                state.deliveredFrameSequence = frame.sequence
                 state.frameCount++
                 state.frameWidth = frame.bitmap.width
                 state.frameHeight = frame.bitmap.height

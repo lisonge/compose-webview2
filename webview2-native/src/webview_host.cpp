@@ -65,6 +65,8 @@ struct Host : std::enable_shared_from_this<Host> {
     int64_t viewportConfirmedAfter{};
     bool viewportCheckPending{};
     int64_t sequence{};
+    int64_t documentParsedAfter{};
+    int64_t contentFrameSequence{}; // guarded by mutex
     std::atomic<DWORD> threadId{};
     std::atomic<bool> stopping{};
     std::atomic<int> focusMove{};
@@ -301,6 +303,8 @@ struct Host : std::enable_shared_from_this<Host> {
                 frameWidth = size.Width;
                 frameHeight = size.Height;
                 ++sequence;
+                if (!contentFrameSequence && documentParsedAfter && incoming.SystemRelativeTime().count() > documentParsedAfter)
+                    contentFrameSequence = sequence;
             } catch (...) { context->Unmap(staging.Get(), 0); throw; }
         }
         context->Unmap(staging.Get(), 0);
@@ -398,6 +402,8 @@ struct Host : std::enable_shared_from_this<Host> {
                                                     h->clearNavigationError();
                                                     h->loading = true;
                                                     h->documentActive = false;
+                                                    h->documentParsedAfter = 0;
+                                                    { std::lock_guard lock(h->mutex); h->contentFrameSequence = 0; }
                                                     ++h->generation;
                                                     if (h->bridge) h->bridge->navigated(h->generation);
                                                     h->updatePage(); h->report(L"Loading");
@@ -443,6 +449,23 @@ struct Host : std::enable_shared_from_this<Host> {
                                         check_hresult(host->webview->add_ContentLoading(Callback<ICoreWebView2ContentLoadingEventHandler>(
                                             [weak](auto*, auto*) -> HRESULT {
                                                 if (auto h = weak.lock(); h && !h->stopping) h->documentActive = true;
+                                                return S_OK;
+                                            }).Get(), &token));
+                                        ComPtr<ICoreWebView2_2> webview2;
+                                        check_hresult(host->webview.As(&webview2));
+                                        check_hresult(webview2->add_DOMContentLoaded(Callback<ICoreWebView2DOMContentLoadedEventHandler>(
+                                            [weak](auto*, ICoreWebView2DOMContentLoadedEventArgs* args) -> HRESULT {
+                                                auto h = weak.lock();
+                                                if (!h || h->stopping) return S_OK;
+                                                UINT64 id{}; args->get_NavigationId(&id);
+                                                if (id != h->navigationId) return S_OK;
+                                                LARGE_INTEGER now{}, frequency{};
+                                                QueryPerformanceCounter(&now); QueryPerformanceFrequency(&frequency);
+                                                h->documentParsedAfter = static_cast<int64_t>(static_cast<double>(now.QuadPart) * 10000000.0 / frequency.QuadPart);
+                                                // A static document may otherwise have no frame after DOMContentLoaded.
+                                                try { h->stopCapture(); h->startCapture(); }
+                                                catch (const hresult_error& e) { h->failure(e, L"Rendering"); }
+                                                catch (...) { h->fail(L"Rendering", L"content capture restart failed"); }
                                                 return S_OK;
                                             }).Get(), &token));
                                         host->webview->add_NavigationCompleted(Callback<ICoreWebView2NavigationCompletedEventHandler>(
@@ -619,7 +642,7 @@ void setClient(int64_t id, ClientCallback callback) {
     if (auto h = find(id)) h->post([h, callback = std::move(callback)] { h->client = callback; });
 }
 std::vector<std::wstring> pageState(int64_t id) {
-    if (auto h = find(id)) { std::lock_guard lock(h->mutex); auto result = h->page; result.push_back(h->ready ? L"true" : L"false"); return result; }
+    if (auto h = find(id)) { std::lock_guard lock(h->mutex); auto result = h->page; result.push_back(h->ready ? L"true" : L"false"); result.push_back(std::to_wstring(h->contentFrameSequence)); return result; }
     return {L"", L"", L"false", L"false", L"false"};
 }
 void navigationAction(int64_t id, int action) {

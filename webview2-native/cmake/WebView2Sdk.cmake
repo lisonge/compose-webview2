@@ -1,7 +1,7 @@
 include(FetchContent)
-set(WEBVIEW2_SDK_VERSION "1.0.3650.58")
+set(WEBVIEW2_SDK_VERSION "1.0.4370.26")
 # Update the checksum together with the SDK version.
-set(WEBVIEW2_SDK_SHA256 "911a472128c82ac8baa0c486c23342cc9dd6e7dc50d754e676726642ca065c60")
+set(WEBVIEW2_SDK_SHA256 "1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4")
 
 FetchContent_Declare(webview2_sdk
     URL "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/${WEBVIEW2_SDK_VERSION}/microsoft.web.webview2.${WEBVIEW2_SDK_VERSION}.nupkg"

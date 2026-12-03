@@ -294,3 +294,24 @@ HTTP verify-navigation 验证 Compose 状态与返回/前进方法；主题、fe
 - 经测试 HTTP API 切换自定义链接页签，加载本地 fixture 得到真实网页帧；加载 http://127.0.0.1:1/unreachable 得到 Navigation 错误，再加载有效链接后 Ready 且错误清空。未向自定义网页注入 sample JS 桥接。
 - 已查看错误截图，确认地址栏、WebView 和可选择的错误详情可见；失败时可能保留上个页面画面，以右侧错误状态为准。截图保留在 webview2-sample/build/evidence/custom-error.png 和 custom-success.png。
 - 自定义页签打开时正常退出，两个实例等待结束后才销毁窗口，Gradle 成功退出。真实地址栏键盘/回车、网页 IME 未进行前台验收。
+
+## 依赖升级（2026-12-03）
+
+版本由 Maven Central 元数据、Gradle current API、NuGet 包索引核对，采用稳定版：Kotlin 2.4.20 → 2.5.0；Compose 1.12.1 → 1.13.0；Material3 1.9.0 → 1.13.0；Ktor 3.6.0 → 3.6.2；Serialization 1.11.0 → 1.13.0；Gradle 9.7.1 → 9.9.3；WebView2 SDK 1.0.3650.58 → 1.0.4370.26。Coroutines 1.11.0、Maven Publish 0.37.0 无更新。CI 使用的 checkout@v7、setup-java@v6、action-gh-release@v3 仍覆盖最新发布的 v7.0.1、v6.3.0、v3.0.5。
+
+- Gradle Wrapper 由新版 wrapper 任务重新生成，JAR SHA256 与官方 9.9.3 值一致；WebView2 包 SHA256 同步更新。
+- check、sample classes、原生 C++ 构建以及 browserSmoke/bridgeSmoke/themeSmoke/settingsSmoke/navigationSmoke/lifecycleSmoke/viewportSmoke 全部通过。
+- sample run --args="--test" 后台 24 项、fetchGet 11 项、主题、导航、关闭帧回归全部通过；activations=0，样例正常退出。
+- createDistributable 通过，生成目录为 webview2-sample/build/compose/binaries/main/app。
+- 构建仍有非阻断提示：Compose currentOs、Material3 Slider 旧重载弃用，Kotlin 内部 FUS 属性及 fixture runCatching 返回值提示。本次无需业务代码兼容性修改。
+
+日志：build/dependency-upgrade-{build,sample,background,fetch,theme,navigation,close,package}.log；截图和后台报告位于 webview2-sample/build/evidence。真实键盘/中文 IME/系统焦点、跨屏 DPI、最小化恢复和长期性能仍待人工验收；本次未进行前台交互。
+
+## 当前文档可展示状态（2026-12-03）
+
+- check、navigationSmoke、browserSmoke、sample classes 和 publishToMavenLocal 通过，发布 0.1.1-SNAPSHOT
+- navigationSmoke 用延迟图片确认 isLoading=true 时可交付当前文档帧，并确认下次慢响应导航重置 isContentReady
+- verify-background.ps1 全部 24 项通过，activations=0；verify-close-frame.ps1 确认原生宿主归零后最后一帧像素保持且无窗口激活
+- GKD compileKotlinJvm、compileAndroidMain 通过；隔离 Desktop 检查空白期大加载指示器、内容可见期标题栏指示器、完成标题和 HTTP 错误页，activations=0
+- GKD 截图：C:/Users/lisonge/Documents/Project/gkd-kit/gkd/.local/tests/desktop/91f9b9af-0943-44c5-9bda-6d9a33e77595/reports/webview-loading/
+- API 保证 DOMContentLoaded 之后捕获帧的交付，不保证首次内容绘制、资源全部加载或 Android 像素一致性；本轮未进行前台键盘/IME 或真机视觉验收

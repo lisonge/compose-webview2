@@ -135,7 +135,7 @@ fun startDebugServer(model: DemoModel): AutoCloseable {
                         put("customErrorStage", model.customWeb.error?.stage?.name)
                         put("customFrames", model.customWeb.frameCount)
                         put("url", model.web.url); put("title", model.web.title)
-                        put("isLoading", model.web.isLoading); put("canGoBack", model.web.canGoBack); put("canGoForward", model.web.canGoForward)
+                        put("isLoading", model.web.isLoading); put("contentReady", model.web.isContentReady); put("canGoBack", model.web.canGoBack); put("canGoForward", model.web.canGoForward)
                         put("status", model.web.status); put("frames", model.web.frameCount)
                         put("lifecycle", model.web.lifecycle.name)
                         put("errorStage", model.web.error?.stage?.name)

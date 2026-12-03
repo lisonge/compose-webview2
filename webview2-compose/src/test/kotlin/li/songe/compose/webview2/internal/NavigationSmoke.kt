@@ -18,8 +18,9 @@ fun main() {
                 exchange.responseHeaders.add("Location", "/blocked")
                 exchange.sendResponseHeaders(302, -1)
             } else {
-                if (path == "/slow") Thread.sleep(4000)
-                val bytes = "<title>$path</title><body>$path</body>".toByteArray()
+                if (path == "/slow" || path == "/slow-image") Thread.sleep(4000)
+                val image = if (path == "/with-image") "<img src='/slow-image'>" else ""
+                val bytes = "<title>$path</title><body style='background:#1450a0'>$path$image</body>".toByteArray()
                 exchange.responseHeaders.add("Content-Type", "text/html")
                 exchange.sendResponseHeaders(200, bytes.size.toLong())
                 exchange.responseBody.write(bytes)
@@ -48,7 +49,26 @@ fun main() {
         return NativeBridge.scriptResult(id)
     }
     try {
+        NativeBridge.resize(id, 0, 0, 320, 240, 1.0)
         NativeBridge.setClient(id, runtime.callback)
+        // Slow resources must not keep the content placeholder up after the document is captured.
+        val contentState = WebViewState("$base/with-image", false)
+        NativeBridge.navigate(id, "$base/with-image", false)
+        await("content frame while image is loading") {
+            val page = NativeBridge.pageState(id)
+            contentState.updatePage(page)
+            NativeBridge.frame(id, 0)?.let { contentState.deliveredFrameSequence = decodeFrame(it).sequence }
+            contentState.isContentReady && page[2] == "true"
+        }
+        NativeBridge.navigate(id, "$base/slow", false)
+        await("next navigation clears content readiness") {
+            val page = NativeBridge.pageState(id)
+            contentState.updatePage(page)
+            page[2] == "true" && !contentState.isContentReady
+        }
+        NativeBridge.navigationAction(id, 2)
+        await("stopped slow document") { NativeBridge.pageState(id)[2] == "false" }
+        println("CONTENT READY OK: delivered document frame before slow image completion; reset for next navigation")
         NativeBridge.navigate(id, "$base/one", false); ready("/one")
         NativeBridge.navigate(id, "$base/two", false); ready("/two")
         check(NativeBridge.pageState(id)[3] == "true")

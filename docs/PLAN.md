@@ -91,3 +91,14 @@ allowOrigin 已支持 vararg，可一次注册多个来源；单参数调用保�
 ## 自定义链接 sample（2026-09-29）
 
 已新增独立页签、URL 输入及加载/刷新/停止操作，展示页面状态和结构化错误。关闭等待涵盖两个实例；后台回归及导航失败后恢复已通过。真实键盘和 IME 仍待人工验收。
+
+## 依赖升级（2026-12-03）
+
+- [x] 按官方仓库最新稳定版更新 Kotlin 2.5.0、Compose/Material3 1.13.0、Ktor 3.6.2、Serialization 1.13.0、Gradle 9.9.3、WebView2 SDK 1.0.4370.26 与校验值。
+- [x] 核对 Coroutines 1.11.0、Maven Publish 0.37.0 和 CI Action 主版本标签均已最新；保留 SPEC 要求的 JDK 21。
+- [x] 编译、7 项原生集成测试、后台回归及桌面分发包构建通过，证据见 validation.md。
+
+## 当前文档可展示状态（2026-12-03）
+
+- [x] 增加 isContentReady：DOMContentLoaded 后的新捕获帧交付 Compose 后置为 true，接受新导航时重置
+- [x] navigationSmoke 覆盖慢资源期间可展示及下一次导航重置；后台渲染、关闭帧保持和 GKD 本地 SNAPSHOT 联调通过

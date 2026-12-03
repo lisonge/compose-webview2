@@ -25,7 +25,7 @@ Native compiler outputs live in `webview2-native/build`; all generated files are
 
 The WebView2 SDK is pinned in `webview2-native/cmake/WebView2Sdk.cmake`, fetched and SHA-256 verified by CMake. It is separate from the installed WebView2 Runtime. The loader is statically linked. Sample browser data stays in `webview2-sample/build/demo-profile`; browser smoke data stays in `webview2-compose/build/browser-smoke-profile`. The project uses Apache-2.0; release signing is configured in CI.
 
-The first native build downloads WebView2 SDK 1.0.3650.58. For unattended testing, use `:webview2-sample:run --args="--test"` and `scripts/verify-background.ps1`. This starts an off-screen, non-activating sample with a loopback Ktor API and does not inject system keyboard or mouse input. See [background testing](background-testing.md).
+The first native build downloads WebView2 SDK 1.0.4370.26. For unattended testing, use `:webview2-sample:run --args="--test"` and `scripts/verify-background.ps1`. This starts an off-screen, non-activating sample with a loopback Ktor API and does not inject system keyboard or mouse input. See [background testing](background-testing.md).
 
 The library enables Kotlin explicit API mode: exported declarations must state their visibility and inferred property types must be made explicit. The sample does not enable this mode.
 

@@ -16,7 +16,7 @@ repositories {
 }
 
 dependencies {
-    implementation("li.songe.webview2:webview2-compose:0.1.1")
+    implementation("li.songe.webview2:webview2-compose:0.1.2")
 }
 ```
 
@@ -148,6 +148,8 @@ state.reload()
 ```
 
 `state.canGoBack`, `state.canGoForward`, `state.url`, `state.title`, and `state.isLoading` are observable Compose state. Back/forward do nothing without corresponding history; `reload()` reloads the actual current page. Back, forward and stop are no-ops when detached.
+
+`state.isContentReady` becomes true when a frame captured after the current document’s DOMContentLoaded has been delivered to Compose. Accepted navigation and new sessions reset it. It does not guarantee first contentful paint or completion of images, fonts or asynchronous rendering.
 
 ## Navigation interception and new windows
 

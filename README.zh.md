@@ -16,7 +16,7 @@ repositories {
 }
 
 dependencies {
-    implementation("li.songe.webview2:webview2-compose:0.1.1")
+    implementation("li.songe.webview2:webview2-compose:0.1.2")
 }
 ```
 
@@ -148,6 +148,8 @@ state.reload()
 ```
 
 `state.canGoBack`、`state.canGoForward`、`state.url`、`state.title` 和 `state.isLoading` 是可观察的 Compose 状态。返回/前进在无对应历史时不操作；`reload()` 刷新当前实际页面。未挂载时返回、前进和停止加载不操作。
+
+`state.isContentReady` 表示当前文档 DOMContentLoaded 之后捕获的帧已交付给 Compose；新导航和新会话会重置。它不保证首次内容绘制或图片、字体及异步渲染全部完成，可用于在网页占位加载与标题栏加载提示之间切换。
 
 ## 导航拦截与新窗口
 
